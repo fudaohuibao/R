@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>课后总结 · 家教汇报</title>
+
+<style>
+  :root{
+    --green:#2f6b5e; --green-deep:#1f4d44; --green-soft:#e6f2ec;
+    --bg:#f4f6f2; --card:#ffffff; --ink:#1f2a26; --sub:#8a958f; --line:#ecefe9;
+    --ok-bg:#e6f2ec; --ok-ink:#2f6b5e; --bad-bg:#fbeaea; --bad-ink:#c0504d;
+    --tag-bg:#e8f1ee; --gold:#e8b84b; --radius:20px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    font-family:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.7; padding-bottom:110px;
+  }
+  .wrap{max-width:480px;margin:0 auto;}
+
+  nav{position:sticky;top:0;z-index:20;background:var(--green-deep);color:#fff;}
+  nav .bar{max-width:480px;margin:0 auto;display:flex;align-items:center;justify-content:center;padding:16px 20px;}
+  nav .bar .title{font-size:17px;font-weight:700;letter-spacing:.5px;}
+  .note-strip{background:#eef3ee;color:#6f857c;text-align:center;font-size:12.5px;padding:10px 16px;}
+
+  /* 分享模式提示 */
+  .share-banner{display:none;background:#fdf3d8;color:#8a6a1c;font-size:12.5px;line-height:1.6;padding:10px 16px;text-align:center;}
+  .share-banner.show{display:block;}
+
+  /* 信息卡 */
+  .student{display:flex;align-items:center;gap:14px;background:var(--card);margin:16px 16px 0;border-radius:var(--radius);padding:18px;box-shadow:0 4px 18px rgba(31,77,68,.06);}
+  .avatar{width:54px;height:54px;border-radius:16px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;flex:none;}
+  .student .info{flex:1;min-width:0;}
+  .student .name-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .student .name{font-size:20px;font-weight:700;}
+  .grade-tag{background:var(--tag-bg);color:var(--green);font-size:12.5px;font-weight:500;padding:3px 10px;border-radius:8px;}
+  .student .sub{font-size:13.5px;color:var(--sub);margin-top:2px;}
+  .student .update{font-size:13px;color:var(--sub);flex:none;}
+
+  /* 日期切换 */
+  .days{display:flex;gap:12px;margin:16px 16px 0;}
+  .day{flex:1;background:var(--card);border:2px solid transparent;border-radius:18px;padding:14px 6px;text-align:center;cursor:pointer;box-shadow:0 4px 14px rgba(31,77,68,.05);transition:.15s;}
+  .day .d{font-size:17px;font-weight:700;}
+  .day .w{font-size:12.5px;color:var(--sub);margin-top:2px;}
+  .day .pt{width:7px;height:7px;border-radius:50%;background:var(--green-soft);margin:8px auto 0;}
+  .day.active{border-color:var(--green);background:#f2f8f5;}
+  .day.active .pt{background:var(--gold);}
+  .day-add{border:2px dashed #c4d6cf;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;}
+  .day-add .d{font-size:22px;color:var(--green);}
+  .day-add .w{font-size:12px;color:var(--sub);}
+
+  .card{background:var(--card);border-radius:var(--radius);margin:16px 16px 0;padding:20px 18px;box-shadow:0 4px 18px rgba(31,77,68,.06);}
+  .card-head{display:flex;align-items:center;gap:9px;margin-bottom:16px;}
+  .card-head .h{font-size:17px;font-weight:700;}
+  .card-head .h .em{font-size:18px;}
+  .card-head .meta{font-size:13px;color:var(--sub);margin-left:auto;}
+
+  /* 开场表扬 */
+  .intro{background:linear-gradient(135deg,#f2f8f5,#eef5ef);border:1px solid var(--green-soft);}
+  .intro p{font-size:15px;color:#2b3a33;}
+  .intro .star{color:var(--gold);margin-right:4px;}
+
+  /* 分科卡片 */
+  .content-card{background:#fbfaf6;border:1px solid var(--line);border-radius:16px;padding:16px;}
+  .content-card + .content-card{margin-top:14px;}
+  .content-card .cs{font-size:15.5px;font-weight:700;margin-bottom:6px;}
+  .content-card .cs .no{color:var(--green);margin-right:6px;}
+  .content-card .ct{font-size:14.5px;color:#33403a;}
+  .photo-img{width:100%;height:170px;object-fit:cover;border-radius:12px;margin-top:12px;display:block;}
+  .photo-ph{width:100%;height:150px;border-radius:12px;margin-top:12px;background:linear-gradient(135deg,#eef1ec,#e3e9e2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#9aaba2;}
+  .photo-ph svg{width:30px;height:30px;}
+  .photo-ph .ph-txt{font-size:12px;}
+
+  /* 表扬 */
+  .praise{background:#fbf6e9;}
+  .praise .tag{display:inline-flex;align-items:center;gap:6px;background:#fbeec9;color:#9a7420;font-weight:700;font-size:14px;padding:6px 14px;border-radius:10px;margin-bottom:12px;}
+  .praise p{font-size:14.5px;color:#3d3420;}
+
+  /* 错因订正 */
+  .corr{background:#fbfaf6;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:14px;}
+  .corr-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .corr .wrong{background:var(--bad-bg);color:var(--bad-ink);font-weight:700;padding:5px 12px;border-radius:9px;}
+  .corr .arrow{color:var(--sub);font-size:16px;}
+  .corr .right{background:var(--ok-bg);color:var(--ok-ink);font-weight:700;padding:5px 12px;border-radius:9px;}
+  .corr .reason{margin-top:10px;font-size:13px;color:var(--sub);}
+  .corr .reason b{color:var(--ink);font-weight:500;}
+
+  /* 建议 */
+  .sug-list{list-style:none;display:flex;flex-direction:column;gap:16px;}
+  .sug-list li{display:flex;gap:12px;}
+  .sug-list .num{flex:none;width:22px;height:22px;border-radius:50%;background:#fbeaea;color:var(--bad-ink);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px;}
+  .sug-list .txt{font-size:14.5px;color:#33403a;}
+
+  /* 后续安排 */
+  .arr p{font-size:14.5px;color:#33403a;}
+  .milestone{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--green-soft);color:var(--green-deep);font-size:14px;font-weight:500;}
+
+  /* 结尾 */
+  .closing p{font-size:14.5px;color:#33403a;}
+
+  .empty{padding:20px 0;text-align:center;color:var(--sub);font-size:14px;}
+
+  /* 按钮组 */
+  .fab-group{position:fixed;left:0;right:0;bottom:28px;z-index:30;display:flex;gap:10px;justify-content:center;padding:0 10px;}
+  .fab{background:var(--green-deep);color:#fff;border:none;border-radius:16px;padding:13px 14px;font-size:13.5px;font-weight:500;cursor:pointer;box-shadow:0 8px 24px rgba(31,77,68,.28);font-family:inherit;white-space:nowrap;}
+  .fab.secondary{background:#fff;color:var(--green-deep);border:1px solid var(--line);box-shadow:0 6px 18px rgba(31,77,68,.16);}
+  .fab:active{transform:scale(.96);}
+
+  /* 编辑抽屉 */
+  .mask{position:fixed;inset:0;background:rgba(20,35,30,.45);z-index:40;display:none;}
+  .mask.show{display:block;}
+  .drawer{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#f7f8f5;border-radius:24px 24px 0 0;max-height:86vh;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .25s;}
+  .drawer.show{transform:translateY(0);}
+  .drawer-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 10px;}
+  .drawer-head .t{font-size:17px;font-weight:700;}
+  .drawer-head .close{border:none;background:none;font-size:22px;color:var(--sub);cursor:pointer;line-height:1;}
+  .drawer-body{overflow-y:auto;padding:6px 20px 24px;}
+  .f-group{margin-top:18px;}
+  .f-group > .f-title{font-size:14px;font-weight:700;color:var(--green-deep);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;}
+  .f-row{margin-bottom:12px;}
+  .f-row label{display:block;font-size:12.5px;color:var(--sub);margin-bottom:5px;}
+  input,textarea,select{width:100%;font-family:inherit;font-size:14px;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;outline:none;}
+  input:focus,textarea:focus,select:focus{border-color:var(--green);}
+  textarea{resize:vertical;min-height:60px;}
+  .two{display:flex;gap:10px;}
+  .two .f-row{flex:1;}
+  .mini-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px;}
+  .link-btn{border:none;background:none;color:var(--green);font-size:13px;cursor:pointer;font-family:inherit;padding:4px 6px;}
+  .link-btn.danger{color:var(--bad-ink);}
+  .drawer-foot{display:flex;gap:12px;padding:14px 20px;border-top:1px solid var(--line);background:#fff;}
+  .drawer-foot .fab{flex:1;text-align:center;}
+  .photo-preview{width:100%;height:150px;object-fit:cover;border-radius:12px;margin-top:8px;display:none;}
+  .photo-preview.show{display:block;}
+  .file-btn{display:inline-block;margin-top:8px;border:1px dashed var(--green);color:var(--green);border-radius:10px;padding:8px 14px;font-size:13px;cursor:pointer;}
+  input[type=file]{display:none;}
+
+  /* 长图预览 */
+  .img-mask{position:fixed;inset:0;z-index:60;background:rgba(15,28,24,.92);display:none;flex-direction:column;align-items:center;padding:20px 16px 28px;overflow-y:auto;}
+  .img-mask.show{display:flex;}
+  .img-mask-head{color:#fff;font-size:14px;margin-bottom:14px;}
+  .img-mask img{max-width:100%;border-radius:14px;display:block;}
+  .img-mask .fab{margin-top:18px;}
+
+  /* 分享链接弹窗 */
+  .share-mask{position:fixed;inset:0;z-index:70;background:rgba(20,35,30,.5);display:none;align-items:center;justify-content:center;padding:16px;}
+  .share-mask.show{display:flex;}
+  .share-box{background:#fff;border-radius:20px;width:100%;max-width:430px;padding:18px 16px;box-shadow:0 20px 50px rgba(0,0,0,.25);max-height:92vh;overflow-y:auto;}
+  .share-box h3{font-size:17px;margin-bottom:4px;}
+  .share-box .desc{font-size:12.5px;color:var(--sub);line-height:1.65;margin-bottom:10px;}
+  .qr-wrap{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;}
+  .qr-wrap img{width:200px;height:200px;display:block;border-radius:6px;}
+  .qr-tip{font-size:12px;color:var(--sub);}
+  .qr-fail{font-size:12.5px;color:var(--bad-ink);text-align:center;padding:14px 6px;line-height:1.6;}
+  .share-box .opt{display:flex;align-items:center;gap:8px;font-size:13px;color:#4a5751;margin:12px 0 8px;}
+  .share-box .opt input{width:16px;height:16px;padding:0;flex:none;}
+  .share-box textarea{min-height:76px;font-size:11.5px;word-break:break-all;color:#4a5751;}
+  .len-tip{font-size:12px;color:var(--sub);margin-top:6px;}
+  .len-tip b{color:var(--green-deep);}
+  .share-btns{display:flex;gap:10px;margin-top:12px;}
+  .share-btns .fab{flex:1;}
+</style>
+</head>
+<body>
+
+<nav><div class="bar"><span class="title" id="navTitle">课后总结</span></div></nav>
+<div class="note-strip">课后辅导记录 · 点底部「编辑」修改内容 · 点「分享链接」发给家长</div>
+<div class="share-banner" id="shareBanner">📎 你正在查看别人分享的内容，可以直接修改；改完点「分享链接」生成新链接发给对方。</div>
+
+<div class="wrap" id="report">
+
+  <section class="student">
+    <div class="avatar" id="avatar">星</div>
+    <div class="info">
+      <div class="name-row"><span class="name" id="stuName">星尧</span><span class="grade-tag" id="stuGrade">四年级</span></div>
+      <div class="sub" id="stuSub">语数英 · 作业辅导记录</div>
+    </div>
+    <div class="update" id="stuUpdate">12/15</div>
+  </section>
+
+  <section class="days" id="dayBar"></section>
+
+  <section class="card intro" id="introCard">
+    <p><span class="star">⭐</span><span id="introText"></span></p>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><span class="h"><span class="em">📖</span>学习内容</span></div>
+    <div id="contentList"></div>
+  </section>
+
+  <section class="card" id="corrCard">
+    <div class="card-head"><span class="h"><span class="em">✏️</span>错因订正</span><span class="meta">重点关注</span></div>
+    <div id="corrList"></div>
+  </section>
+
+  <section class="card praise" id="praiseCard">
+    <div class="tag">⭐ 今日值得大力表扬</div>
+    <p id="praiseText"></p>
+  </section>
+
+  <section class="card" id="sugCard">
+    <div class="card-head"><span class="h"><span class="em">❗</span>小小改善建议</span></div>
+    <ul class="sug-list" id="sugList"></ul>
+  </section>
+
+  <section class="card arr" id="arrCard">
+    <div class="card-head"><span class="h"><span class="em">📌</span>后续安排</span></div>
+    <p id="arrText"></p>
+    <div class="milestone" id="milestone"></div>
+  </section>
+
+  <section class="card closing" id="closingCard">
+    <p id="closingText"></p>
+  </section>
+
+</div>
+
+<div class="fab-group">
+  <button class="fab" id="editBtn">编辑反馈</button>
+  <button class="fab" id="shareBtn">分享链接</button>
+  <button class="fab secondary" id="saveBtn">保存长图</button>
+</div>
+
+<div class="mask" id="mask"></div>
+
+<div class="img-mask" id="imgMask">
+  <div class="img-mask-head">长按图片即可保存到相册</div>
+  <div id="imgPreviewBox"></div>
+  <button class="fab secondary" id="imgClose">关闭</button>
+</div>
+
+<div class="share-mask" id="shareMask">
+  <div class="share-box">
+    <h3>分享给家长</h3>
+    <div class="desc">微信里长链接会被截断、不好点开，<b>推荐直接发下面这张二维码</b>，家长长按识别就能打开。也可以复制链接。</div>
+
+    <div class="qr-wrap" id="qrWrap">
+      <div class="qr-tip">二维码生成中…</div>
+    </div>
+
+    <label class="opt"><input type="checkbox" id="shareAll"> 包含全部日期（不勾只发当前这一天）</label>
+
+    <textarea id="shareLink" readonly></textarea>
+    <div class="len-tip" id="lenTip"></div>
+
+    <div class="share-btns">
+      <button class="fab secondary" id="shareClose">关闭</button>
+      <button class="fab" id="shareCopy">复制链接</button>
+    </div>
+  </div>
+</div>
+
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <span class="t">编辑本次总结</span>
+    <button class="close" id="closeBtn">×</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot">
+    <button class="fab secondary" id="resetBtn">恢复示例</button>
+    <button class="fab" id="applyBtn">保存并查看</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script>if(typeof html2canvas==="undefined"){document.write('<script src="https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js"><\/script>')}</script>
+<script>if(typeof html2canvas==="undefined"){document.write('<script src="https://cdn.bootcdn.net/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"><\/script>')}</script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>if(typeof qrcode==="undefined"){document.write('<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"><\/script>')}</script>
+
+<script>
+/* ===================== 默认示例数据 ===================== */
+const DEFAULT_DAYS = [
+  {
+    day: { date:"日期", weekday:"星期" },
+    title: { name:"学生姓名", grade:"年级", sub:"辅导记录", session:"课时" },
+    intro: "",
+    contents: [],
+    praise: "",
+    corrections: [],
+    suggestions: [],
+    arrangement: "",
+    milestone: "",
+    closing: ""
+  }
+];
+
+const STORE_KEY = "homework_template_v2";
+let linkedMode = false;              // 是否正在查看「别人分享的链接」
+let days = load();
+let cur = Math.max(0, days.length - 1);
+
+function load(){
+  try{ const s = localStorage.getItem(STORE_KEY); if(s) return JSON.parse(s); }catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT_DAYS));
+}
+function save(){
+  if(linkedMode) return;             // 分享模式下不覆盖本机记录
+  localStorage.setItem(STORE_KEY, JSON.stringify(days));
+}
+const data = () => days[cur];
+
+/* ============= 分享链接：极简编码 ============= */
+function b64e(str){
+  return btoa(unescape(encodeURIComponent(str)))
+    .replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function b64d(s){
+  s = s.replace(/-/g,'+').replace(/_/g,'/');
+  while(s.length % 4) s += '=';
+  return decodeURIComponent(escape(atob(s)));
+}
+
+/* 把一天压成数组，不写字段名，能省 20%~30% 长度 */
+function packDay(d){
+  const a = [
+    d.day.date, d.day.weekday,
+    d.title.name, d.title.grade, d.title.sub,
+    d.intro, d.praise, d.arrangement, d.milestone, d.closing,
+    (d.contents || []).map(c => [c.subject, c.text]),
+    (d.corrections || []).map(c => [c.subject, c.wrong, c.right, c.reason]),
+    (d.suggestions || []).slice()
+  ];
+  while(a.length && (a[a.length-1] === "" || (Array.isArray(a[a.length-1]) && a[a.length-1].length === 0))){
+    a.pop();
+  }
+  return a;
+}
+function unpackDay(a){
+  a = a || [];
+  const arr = x => Array.isArray(x) ? x : [];
+  return {
+    day: { date: a[0] || "", weekday: a[1] || "" },
+    title: { name: a[2] || "", grade: a[3] || "", sub: a[4] || "", session: "" },
+    intro: a[5] || "",
+    praise: a[6] || "",
+    arrangement: a[7] || "",
+    milestone: a[8] || "",
+    closing: a[9] || "",
+    contents: arr(a[10]).map(x => ({ subject:x[0] || "", text:x[1] || "", photo:"" })),
+    corrections: arr(a[11]).map(x => ({ subject:x[0] || "", wrong:x[1] || "", right:x[2] || "", reason:x[3] || "" })),
+    suggestions: arr(a[12]).map(x => String(x || ""))
+  };
+}
+
+function readShareParam(){
+  let raw = null;
+  try{
+    const p = new URLSearchParams(location.search);
+    raw = p.get('s') || p.get('d');
+  }catch(e){}
+  if(!raw) return;
+  try{
+    const obj = JSON.parse(b64d(raw));
+    if(obj && obj.v === 3 && Array.isArray(obj.d) && obj.d.length){
+      days = obj.d.map(unpackDay);
+      cur = 0;
+      linkedMode = true;
+    }else if(obj && Array.isArray(obj.days) && obj.days.length){
+      // 兼容上一版已经发出去的链接
+      days = obj.days;
+      cur = Math.min(Math.max(0, obj.cur || 0), days.length - 1);
+      linkedMode = true;
+    }
+  }catch(e){ console.log('分享内容解析失败'); }
+}
+readShareParam();
+
+const $ = id => document.getElementById(id);
+
+function render(){
+  const r = data();
+  $("navTitle").textContent = "辅导情况总结";
+  $("avatar").textContent = (r.title.name||"学").charAt(0);
+  $("stuName").textContent = r.title.name;
+  $("stuGrade").textContent = r.title.grade;
+  $("stuSub").textContent = r.title.sub;
+  $("stuUpdate").textContent = r.day.date;
+  $("introText").textContent = r.intro;
+  $("praiseText").textContent = r.praise;
+  $("arrText").textContent = r.arrangement;
+  $("closingText").textContent = r.closing;
+  $("milestone").textContent = r.milestone;
+  $("milestone").style.display = r.milestone ? "" : "none";
+
+  const banner = $("shareBanner");
+  if(banner) banner.classList.toggle("show", linkedMode);
+
+  $("introCard").style.display = r.intro ? "" : "none";
+  $("praiseCard").style.display = r.praise ? "" : "none";
+  $("sugCard").style.display = r.suggestions.length ? "" : "none";
+  $("arrCard").style.display = (r.arrangement || r.milestone) ? "" : "none";
+  $("closingCard").style.display = r.closing ? "" : "none";
+
+  const bar = $("dayBar"); bar.innerHTML = "";
+  days.forEach((d,i)=>{
+    const el = document.createElement("div");
+    el.className = "day" + (i===cur ? " active":"");
+    el.innerHTML = `<div class="d">${d.day.date}</div><div class="w">${d.day.weekday}</div><div class="pt"></div>`;
+    el.onclick = ()=>{ cur=i; render(); };
+    bar.appendChild(el);
+  });
+  const add = document.createElement("div");
+  add.className = "day day-add";
+  add.innerHTML = `<div class="d">+</div><div class="w">新增一天</div>`;
+  add.onclick = ()=>newDay();
+  bar.appendChild(add);
+
+  const cl = $("contentList"); cl.innerHTML = "";
+  if(r.contents.length===0){ cl.innerHTML = `<div class="empty">暂无学习内容记录</div>`; }
+  r.contents.forEach((c,i)=>{
+    const card=document.createElement("div"); card.className="content-card";
+    const photoHtml = c.photo
+      ? `<img class="photo-img" src="${c.photo}" alt="照片">`
+      : `<div class="photo-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-5 4 4 3-3 6 6"/></svg><span class="ph-txt">作业 / 画作照片</span></div>`;
+    card.innerHTML = `<div class="cs"><span class="no">${i+1}.</span>${c.subject}</div><div class="ct">${c.text}</div>${photoHtml}`;
+    cl.appendChild(card);
+  });
+
+  const corr=$("corrList"); corr.innerHTML="";
+  if(r.corrections.length===0){ $("corrCard").style.display="none"; }
+  else{
+    $("corrCard").style.display="";
+    r.corrections.forEach(c=>{
+      const el=document.createElement("div"); el.className="corr";
+      el.innerHTML=`
+        <div class="corr-row">
+          <span class="pill" style="background:var(--tag-bg);color:var(--sub)">${c.subject}</span>
+          <span class="wrong">${c.wrong}</span><span class="arrow">→</span><span class="right">${c.right}</span>
+        </div>
+        <div class="reason"><b>错因：</b>${c.reason}</div>`;
+      corr.appendChild(el);
+    });
+  }
+
+  const sl=$("sugList"); sl.innerHTML="";
+  r.suggestions.forEach((s,i)=>{
+    const li=document.createElement("li");
+    li.innerHTML=`<span class="num">${i+1}</span><span class="txt">${s}</span>`;
+    sl.appendChild(li);
+  });
+}
+
+/* ===================== 编辑抽屉 ===================== */
+function esc(s){ return String(s==null?"":s).replace(/"/g,'&quot;'); }
+
+function buildForm(){
+  const b=$("drawerBody"); const r=data();
+  let h="";
+  h+=`<div class="f-group">
+    <div class="f-title">标题信息 ${days.length>1?'<button class="link-btn danger" data-del-day="1">删除今天</button>':""}</div>
+    <div class="two">
+      <div class="f-row"><label>学生姓名</label><input id="f_name" value="${esc(r.title.name)}"></div>
+      <div class="f-row"><label>年级</label><input id="f_grade" value="${esc(r.title.grade)}"></div>
+    </div>
+    <div class="two">
+      <div class="f-row"><label>日期（如 12/15）</label><input id="f_date" value="${esc(r.day.date)}"></div>
+      <div class="f-row"><label>星期</label><input id="f_weekday" value="${esc(r.day.weekday)}"></div>
+    </div>
+    <div class="f-row"><label>科目副标题</label><input id="f_sub" value="${esc(r.title.sub)}"></div>
+  </div>`;
+
+  h+=`<div class="f-group">
+    <div class="f-title">开场表扬</div>
+    <div class="f-row"><textarea id="f_intro">${esc(r.intro)}</textarea></div>
+  </div>`;
+
+  h+=`<div class="f-group">
+    <div class="f-title">学习内容 <button class="link-btn" data-add-content="1">+ 添加条目</button></div>
+    <div id="f_contents"></div>
+  </div>`;
+
+  h+=`<div class="f-group">
+    <div class="f-title">今日值得大力表扬</div>
+    <div class="f-row"><textarea id="f_praise">${esc(r.praise)}</textarea></div>
+  </div>`;
+
+  h+=`<div class="f-group">
+    <div class="f-title">错因订正 <button class="link-btn" data-add-corr="1">+ 添加错因</button></div>
+    <div id="f_corr"></div>
+  </div>`;
+
+  h+=`<div class="f-group">
+    <div class="f-title">小小改善建议 <button class="link-btn" data-add-sug="1">+ 添加建议</button></div>
+    <div id="f_sug"></div>
+  </div>`;
+
+  h+=`<div class="f-group">
+    <div class="f-title">后续安排</div>
+    <div class="f-row"><textarea id="f_arr">${esc(r.arrangement)}</textarea></div>
+    <div class="f-row"><label>下次小测 / 节点（可留空）</label><input id="f_milestone" value="${esc(r.milestone)}"></div>
+  </div>`;
+
+  h+=`<div class="f-group">
+    <div class="f-title">结尾温情句</div>
+    <div class="f-row"><textarea id="f_closing">${esc(r.closing)}</textarea></div>
+  </div>`;
+
+  b.innerHTML=h;
+  renderContents(); renderCorr(); renderSug();
+}
+
+function renderContents(){
+  const el=$("f_contents"); el.innerHTML="";
+  data().contents.forEach((c,i)=>{
+    const card=document.createElement("div"); card.className="mini-card";
+    const prev = c.photo ? `<img class="photo-preview show" src="${c.photo}" alt="预览">` : `<img class="photo-preview" alt="预览">`;
+    card.innerHTML=`
+      <div class="f-row"><label>科目 / 项目</label><input value="${esc(c.subject)}" data-c="${i}" data-k="subject"></div>
+      <div class="f-row"><label>辅导描述</label><textarea data-c="${i}" data-k="text">${esc(c.text)}</textarea></div>
+      <div class="f-row">
+        <label>照片（作业 / 画作）</label>
+        ${prev}
+        <label class="file-btn">选择照片<input type="file" accept="image/*" data-photo="${i}"></label>
+        ${c.photo ? `<button class="link-btn danger" data-del-photo="${i}" style="margin-left:8px">删除照片</button>` : ""}
+      </div>
+      <div style="text-align:right"><button class="link-btn danger" data-del-content="${i}">删除这条</button></div>`;
+    el.appendChild(card);
+  });
+}
+
+function renderCorr(){
+  const el=$("f_corr"); el.innerHTML="";
+  data().corrections.forEach((c,i)=>{
+    const card=document.createElement("div"); card.className="mini-card";
+    card.innerHTML=`
+      <div class="two">
+        <div class="f-row"><label>科目</label><input value="${esc(c.subject)}" data-cr="${i}" data-k="subject"></div>
+        <div class="f-row"><label>错因说明</label><input value="${esc(c.reason)}" data-cr="${i}" data-k="reason"></div>
+      </div>
+      <div class="two">
+        <div class="f-row"><label>错误写法</label><input value="${esc(c.wrong)}" data-cr="${i}" data-k="wrong"></div>
+        <div class="f-row"><label>正确写法</label><input value="${esc(c.right)}" data-cr="${i}" data-k="right"></div>
+      </div>
+      <div style="text-align:right"><button class="link-btn danger" data-del-corr="${i}">删除</button></div>`;
+    el.appendChild(card);
+  });
+}
+
+function renderSug(){
+  const el=$("f_sug"); el.innerHTML="";
+  data().suggestions.forEach((s,i)=>{
+    const card=document.createElement("div"); card.className="mini-card";
+    card.innerHTML=`
+      <div class="f-row"><label>建议 ${i+1}</label><textarea data-sg="${i}">${esc(s)}</textarea></div>
+      <div style="text-align:right"><button class="link-btn danger" data-del-sug="${i}">删除</button></div>`;
+    el.appendChild(card);
+  });
+}
+
+function collect(){
+  const r=data();
+  r.title.name=$("f_name").value.trim() || "学生";
+  r.title.grade=$("f_grade").value.trim();
+  r.day.date=$("f_date").value.trim();
+  r.day.weekday=$("f_weekday").value.trim();
+  r.title.sub=$("f_sub").value.trim();
+  r.intro=$("f_intro").value.trim();
+  r.praise=$("f_praise").value.trim();
+  r.arrangement=$("f_arr").value.trim();
+  r.milestone=$("f_milestone").value.trim();
+  r.closing=$("f_closing").value.trim();
+
+  document.querySelectorAll("[data-c]").forEach(inp=>{
+    r.contents[+inp.dataset.c][inp.dataset.k]=inp.value;
+  });
+  document.querySelectorAll("[data-cr]").forEach(inp=>{
+    r.corrections[+inp.dataset.cr][inp.dataset.k]=inp.value;
+  });
+  document.querySelectorAll("[data-sg]").forEach(inp=>{
+    r.suggestions[+inp.dataset.sg]=inp.value;
+  });
+}
+
+document.addEventListener("change", e=>{
+  const inp=e.target;
+  if(inp.dataset.photo!==undefined){
+    const i=+inp.dataset.photo; const f=inp.files[0]; if(!f) return;
+    const reader=new FileReader();
+    reader.onload=()=>{ data().contents[i].photo=reader.result; renderContents(); };
+    reader.readAsDataURL(f);
+  }
+});
+
+document.addEventListener("click", e=>{
+  const t=e.target;
+  if(t.dataset.addContent){ data().contents.push({subject:"新科目",text:"",photo:""}); renderContents(); }
+  else if(t.dataset.delContent!==undefined){ data().contents.splice(+t.dataset.delContent,1); renderContents(); }
+  else if(t.dataset.delPhoto!==undefined){ data().contents[+t.dataset.delPhoto].photo=""; renderContents(); }
+  else if(t.dataset.addCorr){ data().corrections.push({subject:"",wrong:"",right:"",reason:""}); renderCorr(); }
+  else if(t.dataset.delCorr!==undefined){ data().corrections.splice(+t.dataset.delCorr,1); renderCorr(); }
+  else if(t.dataset.addSug){ data().suggestions.push(""); renderSug(); }
+  else if(t.dataset.delSug!==undefined){ data().suggestions.splice(+t.dataset.delSug,1); renderSug(); }
+  else if(t.dataset.delDay!==undefined){ if(days.length>1){ days.splice(cur,1); cur=Math.max(0,cur-1); save(); render(); buildForm(); } }
+});
+
+function newDay(){
+  const t=data();
+  days.push({
+    day:{ date:"日期", weekday:"星期" },
+    title:{ ...t.title },
+    intro:"", contents:[], praise:"", corrections:[], suggestions:[], arrangement:"", milestone:"", closing:""
+  });
+  cur=days.length-1; save(); render(); buildForm();
+}
+
+function openDrawer(){ buildForm(); $("mask").classList.add("show"); $("drawer").classList.add("show"); }
+function closeDrawer(){ $("mask").classList.remove("show"); $("drawer").classList.remove("show"); }
+
+$("editBtn").onclick=openDrawer;
+$("closeBtn").onclick=closeDrawer;
+$("mask").onclick=closeDrawer;
+$("applyBtn").onclick=()=>{ collect(); save(); render(); closeDrawer(); };
+$("resetBtn").onclick=()=>{ days=JSON.parse(JSON.stringify(DEFAULT_DAYS)); cur=days.length-1; save(); render(); buildForm(); };
+
+/* ===================== 分享链接 + 二维码 ===================== */
+function buildShareLink(all){
+  const list = all ? days : [days[cur]];
+  const payload = { v:3, d: list.map(packDay) };
+  return location.origin + location.pathname + "?s=" + b64e(JSON.stringify(payload));
+}
+
+function drawQR(text){
+  const wrap = $("qrWrap");
+  if(typeof qrcode === "undefined"){
+    wrap.innerHTML = '<div class="qr-fail">二维码组件没加载出来（可能网络被拦了）。<br>可以复制下面的链接，或者用「保存长图」发图片。</div>';
+    return;
+  }
+  let qr;
+  try{
+    qr = qrcode(0, 'L');
+    qr.addData(text);
+    qr.make();
+  }catch(err){
+    wrap.innerHTML = '<div class="qr-fail">内容太长，二维码放不下了。<br>请取消勾选「包含全部日期」，或改用「保存长图」发图片。</div>';
+    return;
+  }
+  const n = qr.getModuleCount();
+  const cell = 6, margin = 3;
+  const size = (n + margin * 2) * cell;
+  const cvs = document.createElement("canvas");
+  cvs.width = size; cvs.height = size;
+  const ctx = cvs.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = "#1f4d44";
+  for(let r = 0; r < n; r++){
+    for(let c = 0; c < n; c++){
+      if(qr.isDark(r, c)) ctx.fillRect((c + margin) * cell, (r + margin) * cell, cell, cell);
+    }
+  }
+  const img = document.createElement("img");
+  img.src = cvs.toDataURL("image/png");
+  img.alt = "分享二维码";
+  wrap.innerHTML = "";
+  wrap.appendChild(img);
+  const tip = document.createElement("div");
+  tip.className = "qr-tip";
+  tip.textContent = "长按图片保存 / 直接转给家长，对方长按识别";
+  wrap.appendChild(tip);
+}
+
+function refreshShare(){
+  const link = buildShareLink($("shareAll").checked);
+  $("shareLink").value = link;
+  const n = link.length;
+  let tip = `链接长度 <b>${n}</b> 字符`;
+  if(n > 1800) tip += "，偏长，建议直接发二维码";
+  $("lenTip").innerHTML = tip;
+  drawQR(link);
+}
+
+function openShare(){
+  if(location.protocol === "file:"){
+    alert("需要先把网页传到 GitHub Pages，打开网页版网址才能生成分享链接。\n（本地双击打开的文件没有网址）");
+    return;
+  }
+  $("shareAll").checked = false;
+  $("shareMask").classList.add("show");
+  refreshShare();
+}
+async function copyShare(){
+  const v = $("shareLink").value;
+  try{
+    await navigator.clipboard.writeText(v);
+    alert("链接已复制");
+    return;
+  }catch(e){}
+  const el=$("shareLink"); el.focus(); el.select(); el.setSelectionRange(0, v.length);
+  try{ document.execCommand("copy"); alert("链接已复制"); }
+  catch(e){ alert("复制失败，请长按上面的文字手动复制"); }
+}
+$("shareBtn").onclick = openShare;
+$("shareClose").onclick = ()=>$("shareMask").classList.remove("show");
+$("shareCopy").onclick = copyShare;
+$("shareAll").onchange = refreshShare;
+$("shareMask").onclick = e=>{ if(e.target === $("shareMask")) $("shareMask").classList.remove("show"); };
+
+/* ===================== 保存长图 ===================== */
+$("saveBtn").onclick=()=>{
+  if(typeof html2canvas === "undefined"){
+    alert("绘图组件没加载成功，请连网刷新页面试试，或者直接手机截图保存。");
+    return;
+  }
+  const btn=$("saveBtn"); const old=btn.textContent;
+  btn.textContent="生成中…";
+  html2canvas($("report"),{backgroundColor:"#f4f6f2",scale:2,useCORS:true})
+    .then(canvas=>{
+      const url=canvas.toDataURL("image/png");
+      try{
+        const a=document.createElement("a");
+        a.download="课后总结_"+data().title.name+"_"+data().day.date+".png";
+        a.href=url; document.body.appendChild(a); a.click(); a.remove();
+      }catch(e){}
+      $("imgPreviewBox").innerHTML = '<img src="'+url+'" alt="反馈长图">';
+      $("imgMask").classList.add("show");
+      btn.textContent=old;
+    })
+    .catch(()=>{ btn.textContent=old; alert("生成失败，请直接截图保存"); });
+};
+$("imgClose").onclick=()=>$("imgMask").classList.remove("show");
+
+render();
+</script>
+</body>
+</html>
+<!-- （注：内容由AI生成） -->
